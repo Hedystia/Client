@@ -127,7 +127,7 @@ class REST {
     const timeout = setTimeout(() => controller.abort(), this.client.restRequestTimeout);
 
     const headers: Record<string, string> = {
-      "User-Agent": "DiscordBot (https://github.com/Hedystia/Client, 2.1.0)",
+      "User-Agent": "DiscordBot (https://github.com/Hedystia/Client, 2.3.0)",
       Authorization: options.headers?.Authorization || this.token || this.client.token || "",
     };
 
