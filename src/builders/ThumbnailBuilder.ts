@@ -1,4 +1,4 @@
-import type { APIThumbnailComponent } from "discord-api-types/v10";
+import type { APIThumbnailComponent, ThumbnailSize } from "discord-api-types/v10";
 
 class ThumbnailBuilder {
   private readonly data: Partial<APIThumbnailComponent> = {
@@ -32,6 +32,16 @@ class ThumbnailBuilder {
    */
   public setSpoiler(spoiler: boolean): this {
     this.data.spoiler = spoiler;
+    return this;
+  }
+
+  /**
+   * Sets the rendered size of the thumbnail.
+   * @param size - One of Discord's thumbnail-size values.
+   * @returns The current builder
+   */
+  public setSize(size: ThumbnailSize): this {
+    this.data.size = size;
     return this;
   }
 
