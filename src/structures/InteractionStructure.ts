@@ -1,6 +1,7 @@
 import {
   type APIApplicationCommandInteraction,
   type APICommandAutocompleteInteractionResponseCallbackData,
+  type APIInteractionDataResolvedChannel,
   type APIInteraction as APIInteractionPayload,
   type APIInteractionResponseCallbackData,
   type APIMessage,
@@ -68,7 +69,10 @@ class InteractionStructure<T extends APIInteraction = APIInteraction> {
   public readonly token: string;
   public readonly applicationId: string;
   public readonly guildId?: string;
+  public readonly guild?: T["guild"];
+  public readonly channel?: T["channel"];
   public readonly channelId?: T["channel_id"];
+  public readonly appPermissions: T["app_permissions"];
   private readonly payload: T;
   private responded = false;
 
@@ -93,7 +97,22 @@ class InteractionStructure<T extends APIInteraction = APIInteraction> {
     this.token = data.token;
     this.applicationId = data.application_id;
     this.guildId = data.guild_id;
+    this.guild = data.guild;
+    this.channel = data.channel;
     this.channelId = data.channel_id;
+    this.appPermissions = data.app_permissions;
+  }
+
+  /**
+   * Channels resolved from this interaction's options or components.
+   *
+   * @returns Resolved channels keyed by ID, or null when none were resolved.
+   */
+  public get resolvedChannels(): Record<string, APIInteractionDataResolvedChannel> | null {
+    const data = this.data as
+      | { resolved?: { channels?: Record<string, APIInteractionDataResolvedChannel> } }
+      | undefined;
+    return data?.resolved?.channels ?? null;
   }
 
   /**
