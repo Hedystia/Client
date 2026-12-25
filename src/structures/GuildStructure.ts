@@ -168,6 +168,7 @@ class GuildStructure<T extends APIGuild = APIGuild> {
    */
   public get channels(): {
     cache: Cache<string, ChannelStructureInstance>;
+    visible: Cache<string, ChannelStructureInstance>;
     fetch: (
       id: string,
       options?: Parameters<Client["channels"]["fetch"]>[1],
@@ -180,9 +181,11 @@ class GuildStructure<T extends APIGuild = APIGuild> {
     const cache = client.channels.cache.filter(
       (channel) => (channel as unknown as { guild_id: string }).guild_id === guild.id,
     );
+    const visible = cache.filter((channel) => !channel.isObfuscated);
 
     return {
       cache,
+      visible,
       fetch: (id: string, options?: Parameters<typeof client.channels.fetch>[1]) =>
         client.channels.fetch(id, options),
       create: async (data: RESTPostAPIGuildChannelJSONBody) => {
