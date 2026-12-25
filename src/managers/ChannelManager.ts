@@ -123,4 +123,12 @@ export default class ChannelManager {
   public get cache(): Cache<string, ChannelStructureInstance> {
     return this._cache;
   }
+
+  /**
+   * Gets cached channels that are not obfuscated by Discord.
+   * @returns {Cache<string, ChannelStructureInstance>} The visible channels cache
+   */
+  public get visible(): Cache<string, ChannelStructureInstance> {
+    return this._cache.filter((channel) => !channel.isObfuscated);
+  }
 }
