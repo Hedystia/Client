@@ -1,6 +1,6 @@
 {
   "name": "@hedystia/discord",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "A modern, type-safe Discord client library for Bun and Node.js",
   "scripts": {
     "build": "tsdown --config-loader unrun",
@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "@snazzah/davey": "0.1.12",
-    "discord-api-types": "^0.38.53",
+    "discord-api-types": "0.38.64",
     "opusscript": "0.1.1",
     "ws": "^8.20.0"
   },
