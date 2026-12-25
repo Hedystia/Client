@@ -38,7 +38,7 @@ jobs:
           if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
             echo "::notice::Skipping $NAME@$VERSION (already published on npm)"
           else
-            bun publish --provenance --access public
+            npm publish --provenance --access public
           fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
