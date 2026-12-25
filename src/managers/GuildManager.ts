@@ -4,6 +4,7 @@ import type {
   RESTGetAPIAuditLogResult,
   RESTGetAPIGuildChannelsResult,
   RESTGetAPIGuildInvitesResult,
+  RESTGetAPIGuildMemberPermissionsResult,
   RESTGetAPIGuildMembersSearchQuery,
   RESTGetAPIGuildMembersSearchResult,
   RESTGetAPIGuildMemberVerificationResult,
@@ -15,6 +16,7 @@ import type {
   RESTGetAPIGuildPruneCountResult,
   RESTGetAPIGuildQuery,
   RESTGetAPIGuildRoleMemberCountsResult,
+  RESTGetAPIGuildRolePermissionsResult,
   RESTGetAPIGuildThreadsResult,
   RESTGetAPIGuildVanityUrlResult,
   RESTGetAPIGuildVoiceRegionsResult,
@@ -335,6 +337,9 @@ export default class GuildManager {
   /**
    * Fetches all channels in a guild.
    *
+   * Channels that Discord obfuscates because the current user cannot access them
+   * are omitted from this HTTP response.
+   *
    * @param guildId - The guild ID.
    * @returns The official Discord guild-channel payloads.
    * @see https://docs.discord.com/developers/resources/guild#get-guild-channels
@@ -343,6 +348,40 @@ export default class GuildManager {
     return (await this.client.rest.get(
       Routes.guildChannels(guildId),
     )) as RESTGetAPIGuildChannelsResult;
+  }
+
+  /**
+   * Fetches the effective permissions for a member in a guild.
+   *
+   * @param guildId - The guild ID.
+   * @param userId - The member ID.
+   * @returns The computed permission bitfield, or null when Discord returned no data.
+   * @see https://docs.discord.com/developers/resources/guild#get-guild-member-permissions
+   */
+  public async fetchMemberPermissions(
+    guildId: string,
+    userId: string,
+  ): Promise<RESTGetAPIGuildMemberPermissionsResult | null> {
+    return (await this.client.rest.get(
+      Routes.guildPermissionsMember(guildId, userId),
+    )) as RESTGetAPIGuildMemberPermissionsResult | null;
+  }
+
+  /**
+   * Fetches the effective permissions for a role in a guild.
+   *
+   * @param guildId - The guild ID.
+   * @param roleId - The role ID.
+   * @returns The computed permission bitfield, or null when Discord returned no data.
+   * @see https://docs.discord.com/developers/resources/guild#get-guild-role-permissions
+   */
+  public async fetchRolePermissions(
+    guildId: string,
+    roleId: string,
+  ): Promise<RESTGetAPIGuildRolePermissionsResult | null> {
+    return (await this.client.rest.get(
+      Routes.guildPermissionsRole(guildId, roleId),
+    )) as RESTGetAPIGuildRolePermissionsResult | null;
   }
 
   /**
