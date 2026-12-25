@@ -12,9 +12,13 @@ import type {
   RESTDeleteAPIChannelRecipientResult,
   RESTDeleteAPIChannelThreadMembersResult,
   RESTGetAPIChannelInvitesResult,
+  RESTGetAPIChannelMemberPermissionsQuery,
+  RESTGetAPIChannelMemberPermissionsResult,
   RESTGetAPIChannelMessagesPinsQuery,
   RESTGetAPIChannelMessagesPinsResult,
   RESTGetAPIChannelMessagesQuery,
+  RESTGetAPIChannelRolePermissionsQuery,
+  RESTGetAPIChannelRolePermissionsResult,
   RESTGetAPIChannelThreadMemberQuery,
   RESTGetAPIChannelThreadMemberResult,
   RESTGetAPIChannelThreadMembersQuery,
@@ -54,7 +58,7 @@ import PermissionOverwriteManager, {
 } from "../managers/PermissionOverwriteManager";
 import type { WebhookCreateOptions } from "../managers/WebhookManager";
 import type { Collection } from "../utils/Collection";
-import { ChannelType, Routes } from "../utils/constants";
+import { ChannelFlags, ChannelType, Routes } from "../utils/constants";
 import PermissionsBitField from "../utils/PermissionsBitField";
 import type { MemberStructureInstance } from "./MemberStructure";
 import type { MessageStructureInstance } from "./MessageStructure";
@@ -225,7 +229,22 @@ class ChannelStructure<T extends AnyChannel = AnyChannel> {
    */
   public get isObfuscated(): boolean {
     const channel = this as unknown as APIChannel & { flags?: number };
-    return !!((channel.flags ?? 0) & (1 << 17));
+    return !!((channel.flags ?? 0) & ChannelFlags.ChannelObfuscated);
+  }
+
+  /**
+   * Whether this channel is visible to the current user.
+   */
+  public get isVisible(): boolean {
+    return !this.isObfuscated;
+  }
+
+  /**
+   * The application ID associated with this channel, when present.
+   */
+  public get applicationId(): string | null {
+    const channel = this as unknown as APIChannel & { application_id?: string | null };
+    return channel.application_id ?? null;
   }
 
   /**
@@ -577,6 +596,46 @@ class ChannelStructure<T extends AnyChannel = AnyChannel> {
   public async deletePermissionOverwrite(overwriteId: string, reason?: string): Promise<void> {
     const channel = this as unknown as APIChannel;
     await this.client.rest.delete(Routes.channelPermission(channel.id, overwriteId), { reason });
+  }
+
+  /**
+   * Fetches the effective permissions for a member in this channel.
+   *
+   * @param userId - The member ID.
+   * @param options - Optional implicit-permission masking settings.
+   * @returns The computed permission bitfield, or null when Discord returned no data.
+   * @see https://docs.discord.com/developers/resources/channel#get-channel-member-permissions
+   */
+  public async fetchMemberPermissions(
+    userId: string,
+    options?: RESTGetAPIChannelMemberPermissionsQuery,
+  ): Promise<RESTGetAPIChannelMemberPermissionsResult | null> {
+    const channel = this as unknown as APIChannel;
+    const query =
+      options?.implicit === undefined ? undefined : { implicit: String(options.implicit) };
+    return (await this.client.rest.get(Routes.channelPermissionsMember(channel.id, userId), {
+      query,
+    })) as RESTGetAPIChannelMemberPermissionsResult | null;
+  }
+
+  /**
+   * Fetches the effective permissions for a role in this channel.
+   *
+   * @param roleId - The role ID.
+   * @param options - Optional implicit-permission masking settings.
+   * @returns The computed permission bitfield, or null when Discord returned no data.
+   * @see https://docs.discord.com/developers/resources/channel#get-channel-role-permissions
+   */
+  public async fetchRolePermissions(
+    roleId: string,
+    options?: RESTGetAPIChannelRolePermissionsQuery,
+  ): Promise<RESTGetAPIChannelRolePermissionsResult | null> {
+    const channel = this as unknown as APIChannel;
+    const query =
+      options?.implicit === undefined ? undefined : { implicit: String(options.implicit) };
+    return (await this.client.rest.get(Routes.channelPermissionsRole(channel.id, roleId), {
+      query,
+    })) as RESTGetAPIChannelRolePermissionsResult | null;
   }
 
   /**
@@ -1100,7 +1159,7 @@ class ChannelStructure<T extends AnyChannel = AnyChannel> {
     }
 
     const body: RESTPostAPIGuildChannelJSONBody = {
-      name: name ?? `${channel.name}-clone`,
+      name: name ?? `${channel.name ?? "channel"}-clone`,
       type: channel.type,
     };
     const clonedChannel = (await this.client.rest.post(Routes.guildChannels(channel.guild_id), {
